@@ -1,10 +1,11 @@
 const showForm = document.getElementById('showForm');
-const displayMessage = document.getElementById('displayMessage');
+const showMessage = document.getElementById('displayMessage');
 const displayRecords = document.getElementById('databaseRecords');
-    async function displayMensage(message) {
-    displayMessage.textContent = message;
+
+    async function displayMessage(message) {
+    showMessage.textContent = message;
     setTimeout(() => {
-        displayMessage.textContent = '';
+        showMessage.textContent = '';
     }, 3000); 
 }
     async function fetchData(queryType) {
@@ -19,10 +20,10 @@ const displayRecords = document.getElementById('databaseRecords');
             if (result.status === 'success') {
                 displayData(result.data);
             } else {
-                await displayMensage('Error fetching data: ' + result.message);
+                await displayMessage('Error fetching data: ' + result.message);
             }
         } catch (error) {
-            await displayMensage('An error occurred while fetching data.');
+            await displayMessage('An error occurred while fetching data.');
             console.error('Error:', error);
         }
     }
@@ -32,7 +33,7 @@ const displayRecords = document.getElementById('databaseRecords');
     if (event.target && event.target.id === `${targetForm}`) {
         const nameForm = event.target;
         const data = new FormData(nameForm);
-        try {
+;        try {
             const response = await fetch(`api.php?action=${formAction}`, {
                 method: 'POST',
                 body: data
@@ -41,15 +42,37 @@ const displayRecords = document.getElementById('databaseRecords');
                 throw new Error('Network response was not ok' + response.statusText);
             }
             const result = await response.json();
-            await displayMensage(result.message);
+            await displayMessage(result.message);
             if (result.message.includes('successfully')) {
                 nameForm.reset();
             }
         } catch (error) {
-            await displayMensage('An error occurred while submitting the form.');
+            await displayMessage('An error occurred while submitting the form.');
             console.error('Error:', error);
         }
     }}
+    async function deleteRecord(userId) {
+    try {
+        const response = await fetch(`api.php?action=deleteUser&id=${userId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ id: userId })
+        });
+        if (!response.ok) {
+            throw new Error('Network response was not ok' + response.statusText);
+        }
+        const result = await response.json();
+        await displayMessage(result.message);
+        if (result.message.includes('successfully')) {
+            await fetchData('getUsers');
+        }
+    } catch (error) {
+        await displayMessage('An error occurred while deleting the record.');
+        console.error('Error:', error);
+    }
+    }
     function displayData(usersList) {
     if (!displayRecords) return;
     displayRecords.innerHTML = "";
@@ -59,14 +82,27 @@ const displayRecords = document.getElementById('databaseRecords');
         return;
     }
     const ul = document.createElement('ul');
+    ul.classList.add('record-list');
     usersList.forEach(user => {
         const li = document.createElement('li');
+        li.classList.add('record-item');
         li.textContent = `ID: ${user.ID} - Name: ${user.test}`;
+        const deleteButton = document.createElement('button');
+        const editButton = document.createElement('button');
+        editButton.classList.add('edit-record-button');
+        editButton.textContent = 'Edit user';
+        deleteButton.classList.add('delete-record-button');
+        deleteButton.textContent = 'Delete user';
+        deleteButton.onclick = () => deleteRecord(user.ID);
+        editButton.onclick = () => editMode(user.ID, user.test);
+        li.appendChild(deleteButton);
+        li.appendChild(editButton);
         ul.appendChild(li);
     });
 
     displayRecords.appendChild(ul);
 }
+
  function loadFromFile(FormName) {
     if (showForm.innerHTML !== "") {
         showForm.innerHTML = "";
@@ -91,4 +127,4 @@ window.onload = async () => {
 };
 setInterval(async () => {
     await fetchData('getUsers');
-}, 5000);
+}, 25000);

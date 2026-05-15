@@ -28,4 +28,23 @@ if (isset($_GET['action']) && $_GET['action'] === 'getUsers') {
     }
     echo json_encode(["status" => "success", "data" => $results]);
 }
+if (isset($_GET['action']) && $_GET['action'] === 'deleteUser') {
+    $id = $_GET['id'];
+    $sql = "DELETE FROM test101 WHERE id = $id";
+    if ($conn->query($sql) === TRUE) {
+        echo json_encode(['message' => 'Record deleted successfully']);
+    } else {
+        echo json_encode(['message' => 'Error deleting record: ' . $conn->error]);
+    }
+}
+if (isset($_GET['action']) && $_GET['action'] === 'editUser') {
+    $id = $_GET['id'];
+    $name = $_POST['name'];
+    $sql = "UPDATE test101 SET test = '$name' WHERE id = $id";
+    if ($conn->query($sql) === TRUE) {
+        echo json_encode(['message' => 'Record updated successfully']);
+    } else {
+        echo json_encode(['message' => 'Error updating record: ' . $conn->error]);
+    }
+}
 $conn->close();
